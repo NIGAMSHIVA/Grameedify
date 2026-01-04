@@ -15,6 +15,13 @@ function groupByCategory(items: MenuItem[]) {
   return Array.from(map.entries());
 }
 
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
 function makeClientOrderKey() {
   const cryptoObj = typeof crypto !== "undefined" ? crypto : null;
   if (cryptoObj?.randomUUID) return cryptoObj.randomUUID();
@@ -47,13 +54,21 @@ export default function TableMenuPage() {
 
     apiGet<{ items: MenuItem[] }>("/api/menu")
       .then((r) => alive && setMenu(r.items))
-      .catch(() => alive && setToast("❌ Failed to load menu"))
+      .catch(() => alive && setToast("Failed to load menu"))
       .finally(() => alive && setLoading(false));
 
     return () => { alive = false; };
   }, []);
 
   const categories = useMemo(() => groupByCategory(menu), [menu]);
+  const categoryLinks = useMemo(
+    () =>
+      categories.map(([cat]) => ({
+        name: cat,
+        id: `cat-${slugify(cat)}`
+      })),
+    [categories]
+  );
 
   const count = cart.reduce((s, x) => s + x.qty, 0);
   const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
@@ -68,7 +83,7 @@ export default function TableMenuPage() {
       }
       return [...prev, { itemId: item._id, name: item.name, price: item.price, qty: 1 }];
     });
-    setToast("✅ Added to cart");
+    setToast("Added to cart");
     setTimeout(() => setToast(""), 900);
   }
 
@@ -88,6 +103,12 @@ export default function TableMenuPage() {
     setCart((prev) => prev.map((x) => (x.itemId === id ? { ...x, note: n } : x)));
   }
 
+  function scrollToCategory(id: string) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function submitOrder() {
     if (cart.length === 0) return;
     setSubmitting(true);
@@ -105,10 +126,10 @@ export default function TableMenuPage() {
 
       setCart([]);
       setCartOpen(false);
-      setToast("🎉 Order placed! Manager received it.");
+      setToast("Order placed. Manager received it.");
       setTimeout(() => setToast(""), 1500);
     } catch {
-      setToast("❌ Order failed. Please try again.");
+      setToast("Order failed. Please try again.");
       setTimeout(() => setToast(""), 1500);
     } finally {
       setSubmitting(false);
@@ -116,35 +137,61 @@ export default function TableMenuPage() {
   }
 
   return (
-    <div className="container">
-      <div className="row" style={{ marginBottom: 12 }}>
-        <div>
-          <div className="h1">📋 Menu</div>
-          <div className="muted">Table #{table || "?"} • Select items & place order</div>
+    <div className="container page">
+      <div className="hero">
+        <div className="heroText">
+          <div className="eyebrow">Table {table || "?"}</div>
+          <div className="heroTitle">Gramin family restaurant</div>
+          <div className="heroSub">
+            Pure veg kitchen. Tap items to add them to your cart and place your order.
+          </div>
+          <div className="heroMeta">
+            <span className="badge badgeSoft">Pure Veg</span>
+            <span className="muted">{menu.length} items</span>
+          </div>
         </div>
-        <div className="badge">🪑 Table {table}</div>
+        <div className="heroCard">
+          <div className="heroCardTitle">How it works</div>
+          <div className="heroCardBody">
+            Select items, review your cart, and place the order. The manager receives it instantly.
+          </div>
+        </div>
       </div>
 
-      {toast ? (
-        <div className="card" style={{ marginBottom: 12 }}>
-          {toast}
-        </div>
-      ) : null}
+      {toast ? <div className="toast">{toast}</div> : null}
 
       {loading ? (
         <div className="card">Loading menu...</div>
       ) : (
         <>
+          {categoryLinks.length > 0 ? (
+            <div className="categoryNav" role="navigation" aria-label="Menu categories">
+              <div className="categoryNavTitle">Jump to section</div>
+              <div className="categoryNavList">
+                {categoryLinks.map((link) => (
+                  <button
+                    key={link.id}
+                    type="button"
+                    className="categoryNavBtn"
+                    onClick={() => scrollToCategory(link.id)}
+                  >
+                    {link.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+
           {categories.map(([cat, items]) => (
-            <div key={cat} style={{ marginBottom: 18 }}>
-              <div className="row" style={{ marginBottom: 10 }}>
-                <div style={{ fontWeight: 900, fontSize: 16 }}>{cat}</div>
-                <div className="muted">{items.length} items</div>
+            <div key={cat} id={`cat-${slugify(cat)}`} className="categoryBlock">
+              <div className="categoryHeader">
+                <div className="categoryTitle">{cat}</div>
+                <div className="categoryCount">{items.length} items</div>
               </div>
 
               <div className="grid">
-                {items.map((it) => (
-                  <MenuItemCard key={it._id} item={it} onAdd={addToCart} />
+                {items.map((it, idx) => (
+                  <MenuItemCard key={it._id} item={it} index={idx} onAdd={addToCart} />
                 ))}
               </div>
             </div>
@@ -152,11 +199,15 @@ export default function TableMenuPage() {
 
           <div className="stickyCart">
             <div>
-              <div style={{ fontWeight: 900 }}>🛒 {count} items • ₹ {total}</div>
-              <div className="muted">Tap to review cart & submit</div>
+              <div className="stickyTitle">Cart: {count} items</div>
+              <div className="muted">Total Rs {total}</div>
             </div>
-            <button className="btn btnSolid" disabled={cart.length === 0} onClick={() => setCartOpen(true)}>
-              Review
+            <button
+              className="btn btnSolid"
+              disabled={cart.length === 0}
+              onClick={() => setCartOpen(true)}
+            >
+              Review cart
             </button>
           </div>
 

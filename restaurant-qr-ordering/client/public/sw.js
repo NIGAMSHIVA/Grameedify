@@ -1,4 +1,4 @@
-const CACHE = "qr-order-v1";
+const CACHE = "qr-order-v4";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

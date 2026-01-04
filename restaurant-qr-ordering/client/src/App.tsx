@@ -7,7 +7,10 @@ export default function App() {
   return (
     <>
       <div className="topbar">
-        <Link to="/" className="brand">🍽️ QR Order</Link>
+        <Link to="/" className="brand">
+          Gramin
+          <span className="brandSub">QR Order</span>
+        </Link>
         <Link to="/manager/login" className="badge">Manager</Link>
       </div>
 

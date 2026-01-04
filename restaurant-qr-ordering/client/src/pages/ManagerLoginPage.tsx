@@ -16,15 +16,15 @@ export default function ManagerLoginPage() {
       localStorage.setItem("manager_token", res.token);
       nav("/manager");
     } catch {
-      setErr("❌ Wrong PIN");
+      setErr("Wrong PIN");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="container" style={{ maxWidth: 520 }}>
-      <div className="h1">🔐 Manager Login</div>
+    <div className="container page" style={{ maxWidth: 520 }}>
+      <div className="h1">Manager Login</div>
       <div className="muted">Enter PIN to view incoming orders</div>
 
       <div className="card" style={{ marginTop: 12 }}>
@@ -39,7 +39,7 @@ export default function ManagerLoginPage() {
           {loading ? "Logging in..." : "Login"}
         </button>
 
-        {err ? <div style={{ marginTop: 10, color: "#ef4444" }}>{err}</div> : null}
+        {err ? <div className="errorText">{err}</div> : null}
       </div>
     </div>
   );

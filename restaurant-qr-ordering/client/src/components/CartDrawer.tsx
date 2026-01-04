@@ -24,61 +24,55 @@ export default function CartDrawer({
   const total = items.reduce((s, x) => s + x.price * x.qty, 0);
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(0,0,0,.6)",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "flex-end",
-        zIndex: 50
-      }}
-      onClick={onClose}
-    >
-      <div
-        className="card"
-        style={{ width: "min(980px, 100%)", margin: 16 }}
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="drawerOverlay" onClick={onClose}>
+      <div className="drawerPanel" onClick={(e) => e.stopPropagation()}>
         <div className="row">
-          <div className="h1">🛒 Your Cart</div>
-          <button className="btn" onClick={onClose}>Close</button>
+          <div>
+            <div className="h1">Your Cart</div>
+            <div className="muted">{items.length} items</div>
+          </div>
+          <button className="btn btnGhost" onClick={onClose}>Close</button>
         </div>
 
         {items.length === 0 ? (
-          <div className="muted">Cart is empty</div>
+          <div className="muted" style={{ marginTop: 10 }}>Cart is empty</div>
         ) : (
           <>
             <div className="hr" />
-            {items.map((it) => (
-              <div key={it.itemId} className="card" style={{ marginBottom: 10 }}>
-                <div className="row">
-                  <div>
-                    <div style={{ fontWeight: 800 }}>{it.name}</div>
-                    <div className="muted">₹ {it.price} × {it.qty}</div>
+            <div className="cartList">
+              {items.map((it) => (
+                <div key={it.itemId} className="cartItem">
+                  <div className="cartItemHeader">
+                    <div>
+                      <div className="cartItemTitle">{it.name}</div>
+                      <div className="muted">Rs {it.price} x {it.qty}</div>
+                    </div>
+                    <div className="qtyControls">
+                      <button className="btn btnGhost" onClick={() => onDec(it.itemId)}>-</button>
+                      <div className="qtyValue">{it.qty}</div>
+                      <button className="btn btnGhost" onClick={() => onInc(it.itemId)}>+</button>
+                    </div>
                   </div>
-                  <div className="row" style={{ gap: 8 }}>
-                    <button className="btn" onClick={() => onDec(it.itemId)}>-</button>
-                    <div style={{ minWidth: 24, textAlign: "center", fontWeight: 800 }}>{it.qty}</div>
-                    <button className="btn" onClick={() => onInc(it.itemId)}>+</button>
+
+                  <div className="cartNote">
+                    <input
+                      className="input"
+                      placeholder="Note (e.g., less spicy, no onion)"
+                      value={it.note || ""}
+                      onChange={(e) => onNote(it.itemId, e.target.value)}
+                    />
                   </div>
                 </div>
+              ))}
+            </div>
 
-                <div className="hr" />
-                <input
-                  className="input"
-                  placeholder="Note (e.g., less spicy, no onion)"
-                  value={it.note || ""}
-                  onChange={(e) => onNote(it.itemId, e.target.value)}
-                />
+            <div className="cartSummary">
+              <div>
+                <div className="small">Total</div>
+                <div className="summaryValue">Rs {total}</div>
               </div>
-            ))}
-
-            <div className="row">
-              <div style={{ fontWeight: 900 }}>Total: ₹ {total}</div>
               <button className="btn btnSolid" disabled={submitting} onClick={onSubmit}>
-                {submitting ? "Placing..." : "✅ Place Order"}
+                {submitting ? "Placing order..." : "Place order"}
               </button>
             </div>
           </>

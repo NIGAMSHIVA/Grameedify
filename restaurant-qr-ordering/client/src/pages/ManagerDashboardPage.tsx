@@ -23,7 +23,7 @@ export default function ManagerDashboardPage() {
     apiGet<{ orders: Order[] }>("/api/orders", token)
       .then((r) => alive && setOrders(r.orders))
       .catch(() => {
-        alive && setMsg("❌ Not authorized / server issue. Please login again.");
+        alive && setMsg("Not authorized or server issue. Please login again.");
       });
 
     // Real-time updates
@@ -31,8 +31,8 @@ export default function ManagerDashboardPage() {
       auth: { token }
     });
 
-    socket.on("connect", () => setMsg("🟢 Live updates connected"));
-    socket.on("disconnect", () => setMsg("🔴 Live updates disconnected"));
+    socket.on("connect", () => setMsg("Live updates connected"));
+    socket.on("disconnect", () => setMsg("Live updates disconnected"));
 
     socket.on("order.created", (payload: any) => {
       setOrders((prev) => [
@@ -46,7 +46,7 @@ export default function ManagerDashboardPage() {
         } as Order,
         ...prev
       ]);
-      setMsg("🔔 New order received!");
+      setMsg("New order received");
       setTimeout(() => setMsg(""), 1200);
     });
 
@@ -72,7 +72,7 @@ export default function ManagerDashboardPage() {
       await apiPatch(`/api/orders/${id}/status`, { status }, token);
       setOrders((prev) => prev.map((o) => (o._id === id ? { ...o, status } : o)));
     } catch {
-      setMsg("❌ Failed to update status");
+      setMsg("Failed to update status");
       setTimeout(() => setMsg(""), 1200);
     }
   }
@@ -83,11 +83,11 @@ export default function ManagerDashboardPage() {
   }
 
   return (
-    <div className="container">
-      <div className="row" style={{ marginBottom: 12 }}>
+    <div className="container page">
+      <div className="pageHeader">
         <div>
-          <div className="h1">📥 Incoming Orders (Manager)</div>
-          <div className="muted">Orders placed from tables (15 tables setup)</div>
+          <div className="h1">Incoming Orders</div>
+          <div className="muted">Orders placed from tables</div>
         </div>
         <div className="row" style={{ gap: 10 }}>
           <select
@@ -106,7 +106,7 @@ export default function ManagerDashboardPage() {
         </div>
       </div>
 
-      {msg ? <div className="card" style={{ marginBottom: 12 }}>{msg}</div> : null}
+      {msg ? <div className="toast">{msg}</div> : null}
 
       {filtered.length === 0 ? (
         <div className="card">No orders right now.</div>

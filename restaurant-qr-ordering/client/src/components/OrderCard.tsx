@@ -2,10 +2,10 @@ import { Order } from "../api/types";
 
 function statusBadge(status: Order["status"]) {
   const map: Record<string, string> = {
-    PLACED: "🟦 PLACED",
-    CONFIRMED: "🟨 CONFIRMED",
-    COMPLETED: "🟩 COMPLETED",
-    CANCELLED: "🟥 CANCELLED"
+    PLACED: "Placed",
+    CONFIRMED: "Confirmed",
+    COMPLETED: "Completed",
+    CANCELLED: "Cancelled"
   };
   return map[status] || status;
 }
@@ -23,12 +23,14 @@ export default function OrderCard({
     <div className="card">
       <div className="row">
         <div>
-          <div style={{ fontWeight: 900, fontSize: 16 }}>🪑 Table {order.tableNo}</div>
+          <div style={{ fontWeight: 900, fontSize: 16 }}>Table {order.tableNo}</div>
           <div className="muted">
             {new Date(order.createdAt).toLocaleString()}
           </div>
         </div>
-        <div className="badge">{statusBadge(order.status)}</div>
+        <div className="badge badgeStatus" data-status={order.status}>
+          {statusBadge(order.status)}
+        </div>
       </div>
 
       <div className="hr" />
@@ -37,31 +39,31 @@ export default function OrderCard({
       {order.items.map((it, idx) => (
         <div key={idx} className="row" style={{ marginBottom: 6 }}>
           <div>
-            <div style={{ fontWeight: 800 }}>{it.nameSnapshot} × {it.qty}</div>
-            {it.note ? <div className="muted">📝 {it.note}</div> : null}
+            <div style={{ fontWeight: 800 }}>{it.nameSnapshot} x {it.qty}</div>
+            {it.note ? <div className="muted">Note: {it.note}</div> : null}
           </div>
-          <div className="muted">₹ {it.priceSnapshot * it.qty}</div>
+          <div className="muted">Rs {it.priceSnapshot * it.qty}</div>
         </div>
       ))}
 
       <div className="hr" />
 
       <div className="row">
-        <div style={{ fontWeight: 900 }}>Total: ₹ {total}</div>
+        <div style={{ fontWeight: 900 }}>Total: Rs {total}</div>
         <div className="row" style={{ gap: 8 }}>
           {order.status !== "CONFIRMED" ? (
             <button className="btn" onClick={() => onStatus(order._id, "CONFIRMED")}>
-              ✅ Confirm
+              Confirm
             </button>
           ) : null}
           {order.status !== "COMPLETED" ? (
             <button className="btn btnSolid" onClick={() => onStatus(order._id, "COMPLETED")}>
-              🟩 Complete
+              Complete
             </button>
           ) : null}
           {order.status !== "CANCELLED" ? (
             <button className="btn" onClick={() => onStatus(order._id, "CANCELLED")}>
-              🟥 Cancel
+              Cancel
             </button>
           ) : null}
         </div>

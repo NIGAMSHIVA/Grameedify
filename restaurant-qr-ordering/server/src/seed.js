@@ -2,6 +2,20 @@ require("dotenv").config();
 const { connectDB } = require("./db");
 const MenuItem = require("./models/MenuItem");
 
+function slugify(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+function makeImagePath(item) {
+  const name = slugify(item.name);
+  const category = slugify(item.category);
+  const sort = Number.isFinite(item.sortOrder) ? item.sortOrder : 0;
+  return `/menu/${category}-${name}-${sort}.jpg`;
+}
+
 async function seed() {
   await connectDB(process.env.MONGO_URL);
 
@@ -338,7 +352,13 @@ async function seed() {
     { name: "Party Combo 599", category: "Party Combo", price: 599, sortOrder: 2 }
   ];
 
-  await MenuItem.insertMany(items.map((item) => ({ ...item, isVeg: true })));
+  await MenuItem.insertMany(
+    items.map((item) => ({
+      ...item,
+      isVeg: true,
+      imageUrl: makeImagePath(item)
+    }))
+  );
 
   console.log("Seeded menu items");
   process.exit(0);
